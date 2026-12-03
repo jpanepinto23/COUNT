@@ -1,6 +1,19 @@
 // Shared Strava verification logic — used by /api/strava/today (UI preview)
 // and /api/workouts/log (authoritative server-side verification).
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { createHash } from 'crypto'
+
+/**
+ * Token Strava echoes back during the webhook handshake. Uses
+ * STRAVA_WEBHOOK_VERIFY_TOKEN if set, otherwise derives one from the client
+ * secret so no extra env var is needed. Null if neither is configured.
+ */
+export function stravaWebhookVerifyToken(): string | null {
+  if (process.env.STRAVA_WEBHOOK_VERIFY_TOKEN) return process.env.STRAVA_WEBHOOK_VERIFY_TOKEN
+  const secret = process.env.STRAVA_CLIENT_SECRET
+  if (!secret) return null
+  return createHash('sha256').update(`count-strava-webhook:${secret}`).digest('hex').slice(0, 32)
+}
 
 export function mapSportType(sportType: string): { type: string; customName: string | null } {
   const cardio = new Set([

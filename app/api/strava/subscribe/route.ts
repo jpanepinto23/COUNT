@@ -1,19 +1,20 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { stravaWebhookVerifyToken } from '@/lib/strava'
 
-// One-time setup: registers COUNT's webhook with Strava (or returns the
-// existing subscription). Open once in a browser:
-//   https://countfitness.app/api/strava/subscribe?key=<STRAVA_WEBHOOK_VERIFY_TOKEN>
-// Then set STRAVA_WEBHOOK_SUBSCRIPTION_ID to the id it returns.
+// One-time setup: registers COUNT's webhook with Strava, or reports the
+// existing subscription. Open once in a browser:
+//   https://countfitness.app/api/strava/subscribe
+// No key needed: it can only ever point Strava at this deployment's own
+// /api/strava/webhook, Strava allows one subscription per app, and it never
+// replaces an existing one. Optionally set STRAVA_WEBHOOK_SUBSCRIPTION_ID to
+// the returned id so the webhook ignores events from any other subscription.
 
 export async function GET(req: NextRequest) {
-  const verifyToken = process.env.STRAVA_WEBHOOK_VERIFY_TOKEN
-  if (!verifyToken || req.nextUrl.searchParams.get('key') !== verifyToken) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const verifyToken = stravaWebhookVerifyToken()
   const clientId = process.env.STRAVA_CLIENT_ID
   const clientSecret = process.env.STRAVA_CLIENT_SECRET
-  if (!clientId || !clientSecret) {
+  if (!clientId || !clientSecret || !verifyToken) {
     return NextResponse.json({ error: 'STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET not set' }, { status: 500 })
   }
 

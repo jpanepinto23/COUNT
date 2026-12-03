@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { creditActivity, type TrackedActivity } from '@/lib/auto-verify'
-import { getStravaAccessToken, isSensorBacked, mapSportType, type StravaSummary } from '@/lib/strava'
+import { getStravaAccessToken, isSensorBacked, mapSportType, stravaWebhookVerifyToken, type StravaSummary } from '@/lib/strava'
 
 // Strava webhook receiver: credits a Strava activity the moment it's saved,
 // the same way the Garmin webhook does, so Strava users (Coros, Apple Watch
 // via Strava, Peloton, etc.) never have to open COUNT and tap Log.
 //
-// One subscription per Strava app. Create it once with
-//   GET /api/strava/subscribe?key=<STRAVA_WEBHOOK_VERIFY_TOKEN>
+// One subscription per Strava app. Create it once by opening
+//   GET /api/strava/subscribe
 //
 // Strava does not sign events. We only ever trust what we fetch back from
 // Strava with the athlete's own token, so a forged event can at most make us
@@ -29,7 +29,7 @@ function admin() {
 // Subscription validation handshake.
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams
-  const expected = process.env.STRAVA_WEBHOOK_VERIFY_TOKEN
+  const expected = stravaWebhookVerifyToken()
   if (!expected || params.get('hub.mode') !== 'subscribe' || params.get('hub.verify_token') !== expected) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
