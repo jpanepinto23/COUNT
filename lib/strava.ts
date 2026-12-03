@@ -1,6 +1,7 @@
 // Shared Strava verification logic — used by /api/strava/today (UI preview)
 // and /api/workouts/log (authoritative server-side verification).
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { startOfDay, startOfNextDay } from '@/lib/day'
 
 export function mapSportType(sportType: string): { type: string; customName: string | null } {
   const cardio = new Set([
@@ -103,9 +104,8 @@ export async function getTodaysStravaActivity(
   if (token === 'refresh_failed') return { found: false, connected: true, reason: 'Token refresh failed' }
   const accessToken = token
 
-  const now = new Date()
-  const after = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000)
-  const before = after + 86400
+  const after = Math.floor(startOfDay().getTime() / 1000)
+  const before = Math.floor(startOfNextDay().getTime() / 1000)
 
   const res = await fetch(
     `https://www.strava.com/api/v3/athlete/activities?after=${after}&before=${before}&per_page=30`,

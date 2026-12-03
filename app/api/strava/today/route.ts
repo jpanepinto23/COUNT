@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { startOfDay, startOfNextDay } from '@/lib/day'
 
 // Maps a Strava sport_type to a COUNT workout type.
 function mapSportType(sportType: string): { type: string; customName: string | null } {
@@ -85,9 +86,8 @@ export async function GET() {
   }
 
   // Today's activities (local midnight -> now).
-  const now = new Date()
-  const after = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000)
-  const before = after + 86400
+  const after = Math.floor(startOfDay().getTime() / 1000)
+  const before = Math.floor(startOfNextDay().getTime() / 1000)
 
   const res = await fetch(
     `https://www.strava.com/api/v3/athlete/activities?after=${after}&before=${before}&per_page=30`,
