@@ -91,6 +91,10 @@ export async function POST(req: NextRequest) {
     const calories = Number.isFinite(Number(a.activeKilocalories)) ? Math.round(Number(a.activeKilocalories)) : null
     const heartRateAvg = Number.isFinite(Number(a.averageHeartRateInBeatsPerMinute))
       ? Math.round(Number(a.averageHeartRateInBeatsPerMinute)) : null
+    const heartRateMax = Number.isFinite(Number(a.maxHeartRateInBeatsPerMinute)) && Number(a.maxHeartRateInBeatsPerMinute) > 0
+      ? Math.round(Number(a.maxHeartRateInBeatsPerMinute)) : null
+    const distanceMeters = Number.isFinite(Number(a.distanceInMeters)) && Number(a.distanceInMeters) > 0
+      ? Number(a.distanceInMeters) : null
     const activityType: string = String(a.activityType ?? 'UNKNOWN')
     const activityName: string = typeof a.activityName === 'string' && a.activityName.trim()
       ? a.activityName.trim()
@@ -125,6 +129,8 @@ export async function POST(req: NextRequest) {
       startTime,
       durationSeconds,
       heartRateAvg,
+      heartRateMax,
+      distanceMeters,
       calories,
       workoutType: mapGarminWorkoutType(activityType, activityName),
       deviceType: 'garmin',

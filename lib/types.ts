@@ -65,6 +65,9 @@ export interface Workout {
   verification_method: VerificationMethod
   verified: boolean
   heart_rate_avg?: number
+  heart_rate_max?: number | null
+  distance_meters?: number | null
+  duration_seconds?: number | null
   calories?: number
   notes?: string
   photo_url?: string
@@ -72,7 +75,6 @@ export interface Workout {
   logged_at: string
   points_earned?: number
   total_points_earned?: number
-  strava_activity_id?: string
 }
 
 export interface Reward {
