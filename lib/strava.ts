@@ -25,6 +25,7 @@ export type StravaSummary = {
   distance?: number
   has_heartrate?: boolean
   average_heartrate?: number
+  max_heartrate?: number
 }
 
 export function isSensorBacked(a: StravaSummary): boolean {
@@ -43,6 +44,9 @@ export type StravaTodayResult =
         name: string | null
         duration_minutes: number
         heart_rate_avg: number | null
+        heart_rate_max: number | null
+        distance_meters: number | null
+        duration_seconds: number | null
       }
     }
 
@@ -112,6 +116,9 @@ export async function getTodaysStravaActivity(
       name: activity.name ?? null,
       duration_minutes: activity.moving_time ? Math.max(1, Math.round(activity.moving_time / 60)) : 60,
       heart_rate_avg: activity.average_heartrate ? Math.round(activity.average_heartrate) : null,
+      heart_rate_max: activity.max_heartrate ? Math.round(activity.max_heartrate) : null,
+      distance_meters: activity.distance && activity.distance > 0 ? activity.distance : null,
+      duration_seconds: activity.moving_time ? Math.round(activity.moving_time) : null,
     },
   }
 }

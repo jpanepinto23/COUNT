@@ -94,6 +94,9 @@ export async function POST(req: NextRequest) {
   let verified = false
   let verificationMethod = 'unverified'
   let heartRateAvg: number | null = null
+  let heartRateMax: number | null = null
+  let distanceMeters: number | null = null
+  let durationSeconds: number | null = null
   let calories: number | null = null
 
   const { data: terraActivity } = await admin
@@ -124,6 +127,9 @@ export async function POST(req: NextRequest) {
         verified = true
         verificationMethod = 'strava'
         heartRateAvg = strava.activity.heart_rate_avg ?? heartRateAvg
+        heartRateMax = strava.activity.heart_rate_max
+        distanceMeters = strava.activity.distance_meters
+        durationSeconds = strava.activity.duration_seconds
       }
     } catch {
       /* strava check is best-effort */
@@ -146,6 +152,9 @@ export async function POST(req: NextRequest) {
     verification_method: verificationMethod,
     verified,
     heart_rate_avg: heartRateAvg,
+    heart_rate_max: heartRateMax,
+    distance_meters: distanceMeters,
+    duration_seconds: durationSeconds,
     calories,
     base_points: pts.base,
     multiplier_applied: pts.multiplier,

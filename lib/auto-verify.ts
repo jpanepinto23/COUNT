@@ -14,6 +14,9 @@ export interface TrackedActivity {
   startTime: string
   durationSeconds: number | null
   heartRateAvg: number | null
+  /** Optional device stats shown on History */
+  heartRateMax?: number | null
+  distanceMeters?: number | null
   calories: number | null
   /** COUNT workout type */
   workoutType: 'cardio' | 'hiit' | 'full_body' | 'custom'
@@ -57,6 +60,9 @@ export async function creditActivity(supabase: any, userId: string, a: TrackedAc
       verified: true,
       verification_method: a.deviceType,
       heart_rate_avg: a.heartRateAvg,
+      heart_rate_max: a.heartRateMax ?? null,
+      distance_meters: a.distanceMeters ?? null,
+      duration_seconds: a.durationSeconds,
       calories: a.calories,
       total_points_earned: verifiedTotal,
     }).eq('id', existing.id)
@@ -70,6 +76,9 @@ export async function creditActivity(supabase: any, userId: string, a: TrackedAc
     type: a.workoutType,
     durationMinutes: a.durationSeconds ? Math.max(1, Math.round(a.durationSeconds / 60)) : 60,
     heartRateAvg: a.heartRateAvg,
+    heartRateMax: a.heartRateMax ?? null,
+    distanceMeters: a.distanceMeters ?? null,
+    durationSeconds: a.durationSeconds,
     calories: a.calories,
     loggedAt: a.startTime,
     deviceType: a.deviceType,
@@ -92,6 +101,9 @@ async function mintFromActivity(
     type: string
     durationMinutes: number
     heartRateAvg: number | null
+    heartRateMax: number | null
+    distanceMeters: number | null
+    durationSeconds: number | null
     calories: number | null
     loggedAt: string
     deviceType: string
@@ -119,6 +131,9 @@ async function mintFromActivity(
     verification_method: opts.deviceType,
     verified: true,
     heart_rate_avg: opts.heartRateAvg,
+    heart_rate_max: opts.heartRateMax,
+    distance_meters: opts.distanceMeters,
+    duration_seconds: opts.durationSeconds,
     calories: opts.calories,
     base_points: pts.base,
     multiplier_applied: pts.multiplier,

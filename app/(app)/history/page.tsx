@@ -172,6 +172,15 @@ export default function HistoryPage() {
   const monthVerified = monthWorkouts.filter(w => w.verified).length
   const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' })
 
+  // This week (Monday start)
+  const weekStart = new Date(now)
+  weekStart.setHours(0, 0, 0, 0)
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
+  const weekWorkouts = workouts.filter(w => new Date(w.logged_at) >= weekStart)
+  const weekMiles = weekWorkouts.reduce((sum, w) => sum + (w.distance_meters ? w.distance_meters / METERS_PER_MILE : 0), 0)
+  const weekHr = weekWorkouts.map(w => w.heart_rate_avg).filter((h): h is number => typeof h === 'number' && h > 0)
+  const weekAvgHr = weekHr.length ? Math.round(weekHr.reduce((a, b) => a + b, 0) / weekHr.length) : null
+
   const grouped: Record<string, Workout[]> = {}
   workouts.forEach(w => {
     const key = new Date(w.logged_at).toDateString()
@@ -196,6 +205,17 @@ export default function HistoryPage() {
       <h1 style={{ fontSize: 24, fontWeight: 900, letterSpacing: -0.5, fontFamily: 'Archivo, sans-serif', marginBottom: 16, color: TEXT }}>
         History
       </h1>
+
+      <div style={{ background: CARD, border: `1.5px solid ${BORDER}`, borderRadius: 14, padding: '14px 16px', marginBottom: 16 }}>
+        <p style={{ fontSize: 11, fontWeight: 800, color: STONE, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 10 }}>
+          This Week
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+          <WeekStat label="Miles" value={weekMiles > 0 ? weekMiles.toFixed(1) : '0'} color={tierColor} />
+          <WeekStat label="Sessions" value={String(weekWorkouts.length)} color={tierColor} />
+          <WeekStat label="Avg HR" value={weekAvgHr ? String(weekAvgHr) : '–'} suffix={weekAvgHr ? 'bpm' : ''} color={tierColor} />
+        </div>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 16 }}>
         <StatCard label="This month" value={monthSessions} unit="sessions" color={tierColor} />
@@ -293,6 +313,11 @@ export default function HistoryPage() {
                     <p style={{ fontSize: 13, fontWeight: 800, color: TEXT, marginBottom: 1 }}>
                       {w.custom_name || WORKOUT_LABELS[w.type] || w.type}
                     </p>
+                    {deviceLine(w) && (
+                      <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700, color: TEXT, opacity: 0.8, marginBottom: 1 }}>
+                        {deviceLine(w)}
+                      </p>
+                    )}
                     <p style={{ fontSize: 11, color: STONE }}>
                       {w.duration_minutes}min{' '}
                       <span style={{ color: w.verified ? '#22c55e' : '#f59e0b', marginLeft: 6 }}>
@@ -391,6 +416,43 @@ function BigStat({ label, value, suffix = '', color }: { label: string; value: n
       </p>
     </div>
   )
+}
+
+function WeekStat({ label, value, suffix = '', color }: { label: string; value: string; suffix?: string; color: string }) {
+  return (
+    <div style={{ background: '#1A1A18', borderRadius: 10, padding: '10px 12px' }}>
+      <p style={{ fontSize: 9, fontWeight: 800, color: '#8A8478', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 }}>{label}</p>
+      <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 20, fontWeight: 900, color, lineHeight: 1 }}>
+        {value}
+        {suffix && <span style={{ fontSize: 10, marginLeft: 3, color: '#8A8478' }}>{suffix}</span>}
+      </p>
+    </div>
+  )
+}
+
+const METERS_PER_MILE = 1609.344
+
+// "5.00 mi · 9:31/mi · 154 bpm" — only the parts the device gave us.
+// Pace for foot speeds (4 to 20 min/mi); mph for anything faster, like a ride.
+function deviceLine(w: Workout): string | null {
+  const parts: string[] = []
+  const miles = w.distance_meters ? w.distance_meters / METERS_PER_MILE : 0
+  if (miles >= 0.05) {
+    parts.push(`${miles.toFixed(2)} mi`)
+    const seconds = w.duration_seconds ?? w.duration_minutes * 60
+    if (seconds > 0) {
+      const secPerMile = seconds / miles
+      if (secPerMile >= 240 && secPerMile <= 1200) {
+        const m = Math.floor(secPerMile / 60)
+        const s = Math.round(secPerMile % 60)
+        parts.push(s === 60 ? `${m + 1}:00/mi` : `${m}:${String(s).padStart(2, '0')}/mi`)
+      } else if (secPerMile < 240) {
+        parts.push(`${(3600 / secPerMile).toFixed(1)} mph`)
+      }
+    }
+  }
+  if (w.heart_rate_avg) parts.push(`${w.heart_rate_avg} bpm`)
+  return parts.length ? parts.join(' · ') : null
 }
 
 function workoutAbbr(type: string) {
