@@ -26,6 +26,11 @@ export type StravaSummary = {
   has_heartrate?: boolean
   average_heartrate?: number
   max_heartrate?: number
+  id?: number
+  start_date?: string
+  elapsed_time?: number
+  calories?: number
+  private?: boolean
 }
 
 export function isSensorBacked(a: StravaSummary): boolean {
@@ -50,39 +55,53 @@ export type StravaTodayResult =
       }
     }
 
-export async function getTodaysStravaActivity(
+/**
+ * A valid access token for the user's Strava connection, refreshing and
+ * storing a new one if it has expired (Strava tokens last ~6h).
+ * null = not connected; 'refresh_failed' = connected but refresh failed.
+ */
+export async function getStravaAccessToken(
   supabase: SupabaseClient,
   userId: string
-): Promise<StravaTodayResult> {
+): Promise<string | null | 'refresh_failed'> {
   const { data: conn } = await supabase
     .from('strava_connections')
     .select('access_token, refresh_token, token_expires_at')
     .eq('user_id', userId)
     .single()
+  if (!conn) return null
 
-  if (!conn) return { found: false, connected: false }
+  // Refresh a minute early so the token doesn't expire mid-request.
+  if (new Date(conn.token_expires_at).getTime() - 60_000 > Date.now()) return conn.access_token
 
-  let accessToken = conn.access_token
-  if (new Date(conn.token_expires_at) <= new Date()) {
-    const refreshRes = await fetch('https://www.strava.com/oauth/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        client_id: process.env.STRAVA_CLIENT_ID,
-        client_secret: process.env.STRAVA_CLIENT_SECRET,
-        refresh_token: conn.refresh_token,
-        grant_type: 'refresh_token',
-      }),
-    })
-    if (!refreshRes.ok) return { found: false, connected: true, reason: 'Token refresh failed' }
-    const refreshed = await refreshRes.json()
-    accessToken = refreshed.access_token
-    await supabase.from('strava_connections').update({
-      access_token: refreshed.access_token,
-      refresh_token: refreshed.refresh_token,
-      token_expires_at: new Date(refreshed.expires_at * 1000).toISOString(),
-    }).eq('user_id', userId)
-  }
+  const refreshRes = await fetch('https://www.strava.com/oauth/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      client_id: process.env.STRAVA_CLIENT_ID,
+      client_secret: process.env.STRAVA_CLIENT_SECRET,
+      refresh_token: conn.refresh_token,
+      grant_type: 'refresh_token',
+    }),
+  })
+  if (!refreshRes.ok) return 'refresh_failed'
+  const refreshed = await refreshRes.json()
+  await supabase.from('strava_connections').update({
+    access_token: refreshed.access_token,
+    refresh_token: refreshed.refresh_token,
+    token_expires_at: new Date(refreshed.expires_at * 1000).toISOString(),
+  }).eq('user_id', userId)
+  return refreshed.access_token as string
+}
+
+export async function getTodaysStravaActivity(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<StravaTodayResult> {
+  const token = await getStravaAccessToken(supabase, userId)
+  if (token === null) return { found: false, connected: false }
+  if (token === 'refresh_failed') return { found: false, connected: true, reason: 'Token refresh failed' }
+  const accessToken = token
 
   const now = new Date()
   const after = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000)
