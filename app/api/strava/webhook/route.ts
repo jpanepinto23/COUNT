@@ -15,7 +15,6 @@ import { getStravaAccessToken, isSensorBacked, mapSportType, stravaWebhookVerify
 // re-check a real activity. Strava wants a 200 within 2 seconds, so the work
 // runs in after().
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 export const maxDuration = 30
 
@@ -120,6 +119,8 @@ async function handleEvent(event: StravaEvent) {
   const activityName = (a.name ?? '').trim() || sportType.replace(/([a-z])([A-Z])/g, '$1 $2')
 
   // Dedupe: a unique violation on activity_id means we've handled it already.
+  // Strava's API terms limit caching to 7 days, so we keep only the summary
+  // fields we credit from, never the raw response.
   const { error: ledgerErr } = await supabase.from('strava_activities').insert({
     user_id: userId,
     athlete_id: athleteId,
@@ -132,7 +133,6 @@ async function handleEvent(event: StravaEvent) {
     heart_rate_avg: heartRateAvg,
     heart_rate_max: heartRateMax,
     calories,
-    raw_data: a as any,
   })
   if (ledgerErr) {
     if (ledgerErr.code !== '23505') console.error('[strava/webhook] ledger insert failed', ledgerErr.message)
