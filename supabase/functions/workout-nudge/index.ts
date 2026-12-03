@@ -71,7 +71,9 @@ function emailFor(n: Nudge, c: CoinUpdate | null): { subject: string; html: stri
   const btn = (label: string) =>
     `<p style="margin:28px 0;"><a href="${APP_URL}" style="background:#1a1a1a;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">${label}</a></p>`;
   const wrap = (inner: string) =>
-    `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;color:#1a1a1a;line-height:1.5;">${inner}<p>Joe<br/>Founder, COUNT</p></div>`;
+    `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;color:#1a1a1a;line-height:1.5;">` +
+    `<p style="margin:0 0 24px;"><a href="${APP_URL}"><img src="${APP_URL}/email-logo.png" width="152" height="48" alt="COUNT" style="display:block;border:0;"/></a></p>` +
+    `${inner}<p>Joe<br/>Founder, COUNT</p></div>`;
 
   switch (n.nudge_type) {
     case "first_workout_congrats": {
