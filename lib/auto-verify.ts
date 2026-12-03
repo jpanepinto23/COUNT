@@ -4,6 +4,7 @@
 // one-credited-session-per-day rule server-side.
 
 import { calculatePoints, getTier } from '@/lib/points'
+import { startOfDay, startOfNextDay, startOfPrevDay } from '@/lib/day'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -37,8 +38,8 @@ export type CreditOutcome = 'not_today' | 'already_verified' | 'upgraded' | 'min
  */
 export async function creditActivity(supabase: any, userId: string, a: TrackedActivity): Promise<CreditOutcome> {
   const activityDate = new Date(a.startTime)
-  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0)
-  const todayEnd = new Date(); todayEnd.setHours(23, 59, 59, 999)
+  const todayStart = startOfDay()
+  const todayEnd = new Date(startOfNextDay().getTime() - 1)
   if (activityDate < todayStart || activityDate > todayEnd) return 'not_today'
 
   const { data: todayWorkouts } = await supabase
@@ -144,8 +145,8 @@ async function mintFromActivity(
   if (insErr) return false
 
   // Streak: +1 if there was a workout yesterday, else reset to 1.
-  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1); yesterday.setHours(0, 0, 0, 0)
-  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0)
+  const yesterday = startOfPrevDay()
+  const todayStart = startOfDay()
   const { data: y } = await supabase
     .from('workouts')
     .select('id')
