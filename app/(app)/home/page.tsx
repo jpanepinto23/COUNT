@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context'
 import { createClient } from '@/lib/supabase'
 import { getStreakMultiplier } from '@/lib/points'
 import FirstRewardProgress from '@/components/FirstRewardProgress'
+import { deviceLine, summarize } from '@/lib/workout-stats'
 
 // ===== Design tokens (per Claude Design handoff) =====
 const TOK = {
@@ -342,13 +343,36 @@ function QuickStartTile({ icon, label, href }: { icon: React.ReactNode; label: s
   )
 }
 
+type RecentWorkout = {
+  id: string
+  type: string
+  custom_name?: string | null
+  logged_at: string
+  points_earned?: number | null
+  total_points_earned?: number | null
+  distance_meters?: number | null
+  duration_seconds?: number | null
+  duration_minutes: number
+  heart_rate_avg?: number
+}
+
+function TrainingStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ background: TOK.card2, borderRadius: 10, padding: '10px 12px' }}>
+      <div style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: TOK.muted, marginBottom: 4 }}>{label}</div>
+      <div style={{ fontFamily: 'var(--mono)', fontSize: 22, fontWeight: 700, color: TOK.fg, lineHeight: 1 }}>{value}</div>
+    </div>
+  )
+}
+
 // ===== Page =====
 export default function HomePage() {
   const { user, refreshUser } = useAuth()
   const [weeklyCount, setWeeklyCount] = useState(0)
   const [monthlyCount, setMonthlyCount] = useState(0)
   const [weekDone, setWeekDone] = useState<boolean[]>([false, false, false, false, false, false, false])
-  const [recentWorkouts, setRecentWorkouts] = useState<Array<{ id: string; type: string; logged_at: string; points_earned?: number }>>([])
+  const [recentWorkouts, setRecentWorkouts] = useState<RecentWorkout[]>([])
+  const [weekStats, setWeekStats] = useState<{ miles: number; sessions: number; avgHr: number | null }>({ miles: 0, sessions: 0, avgHr: null })
   const [totalSessions, setTotalSessions] = useState(0)
   const [freezing, setFreezing] = useState(false)
   const [freezeError, setFreezeError] = useState<string | null>(null)
@@ -367,12 +391,13 @@ export default function HomePage() {
     // Weekly count + per-day map
     supabase
       .from('workouts')
-      .select('id, logged_at')
+      .select('id, logged_at, distance_meters, duration_seconds, duration_minutes, heart_rate_avg')
       .eq('user_id', user.id)
       .gte('logged_at', weekStart.toISOString())
       .then(({ data }) => {
         const rows = data || []
         setWeeklyCount(rows.length)
+        setWeekStats(summarize(rows as RecentWorkout[]))
         const done = [false, false, false, false, false, false, false]
         rows.forEach((r: any) => {
           const d = new Date(r.logged_at)
@@ -400,7 +425,7 @@ export default function HomePage() {
     // Recent 3 workouts
     supabase
       .from('workouts')
-      .select('id, type, logged_at, points_earned')
+      .select('id, type, custom_name, logged_at, points_earned, total_points_earned, distance_meters, duration_seconds, duration_minutes, heart_rate_avg')
       .eq('user_id', user.id)
       .order('logged_at', { ascending: false })
       .limit(3)
@@ -524,6 +549,38 @@ export default function HomePage() {
 
       {/* Progress toward the first reward (hidden after first redemption) */}
       {user && <FirstRewardProgress user={user} onUserChanged={refreshUser} />}
+
+      {/* Your training: this week's synced stats + last session */}
+      {weekStats.sessions > 0 && (
+        <div style={{ padding: '20px 16px 0' }}>
+          <Link
+            href="/history"
+            style={{ display: 'block', textDecoration: 'none', color: TOK.fg, background: TOK.card, border: `1px solid ${TOK.hairline}`, borderRadius: 16, padding: '14px 16px' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '0.22em', textTransform: 'uppercase', color: TOK.muted }}>
+                Your training · This week
+              </span>
+              <span style={{ fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.08em', color: TOK.copper2 }}>History →</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <TrainingStat label="Miles" value={weekStats.miles > 0 ? weekStats.miles.toFixed(1) : '0'} />
+              <TrainingStat label="Sessions" value={String(weekStats.sessions)} />
+              <TrainingStat label="Avg HR" value={weekStats.avgHr ? String(weekStats.avgHr) : '–'} />
+            </div>
+            {recentWorkouts[0] && deviceLine(recentWorkouts[0]) && (
+              <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${TOK.hairline}` }}>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: TOK.muted, marginBottom: 3 }}>
+                  Last session · {recentWorkouts[0].custom_name || recentWorkouts[0].type}
+                </div>
+                <div style={{ fontFamily: 'var(--mono)', fontSize: 14, fontWeight: 600, color: TOK.fg }}>
+                  {deviceLine(recentWorkouts[0])}
+                </div>
+              </div>
+            )}
+          </Link>
+        </div>
+      )}
 
       {/* Today's pick — gradient card linking to log */}
       <div style={{ padding: '20px 16px 0' }}>
@@ -911,16 +968,17 @@ export default function HomePage() {
                   </svg>
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: 'var(--sans)', fontSize: 13, color: TOK.fg, fontWeight: 500, textTransform: 'capitalize' }}>
-                    {w.type ?? 'Workout'}
+                  <div style={{ fontFamily: 'var(--sans)', fontSize: 13, color: TOK.fg, fontWeight: 500, textTransform: w.custom_name ? 'none' : 'capitalize' }}>
+                    {w.custom_name || w.type || 'Workout'}
                   </div>
                   <div style={{ fontFamily: 'var(--mono)', fontSize: 10, color: TOK.muted, letterSpacing: '0.06em', marginTop: 2 }}>
                     {new Date(w.logged_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {deviceLine(w) ? ` · ${deviceLine(w)}` : ''}
                   </div>
                 </div>
-                {w.points_earned != null && (
-                  <div style={{ fontFamily: 'var(--mono)', fontSize: 12, color: TOK.copper, fontWeight: 600 }}>
-                    +{w.points_earned}
+                {(w.total_points_earned ?? w.points_earned) != null && (
+                  <div style={{ fontFamily: 'var(--mono)', fontSize: 12, color: TOK.copper2, fontWeight: 600 }}>
+                    +{w.total_points_earned ?? w.points_earned}
                   </div>
                 )}
               </div>

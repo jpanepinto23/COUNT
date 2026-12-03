@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context'
 import { createClient } from '@/lib/supabase'
 import type { Workout } from '@/lib/types'
 import Icon from '@/components/Icon'
+import { deviceLine, summarize, startOfWeek } from '@/lib/workout-stats'
 
 const WORKOUT_ICONS: Record<string, string> = {
   push: 'HandMetal', pull: 'Dumbbell', legs: 'Footprints', upper: 'Dumbbell',
@@ -19,12 +20,7 @@ const TEXT   = '#F5F0EA'
 const MUTED  = 'rgba(245,240,234,0.45)'
 const STONE  = '#8A8478'
 
-const TIER_COLORS: Record<string, string> = {
-  bronze:   '#B5593C',
-  silver:   '#6B7280',
-  gold:     '#D97706',
-  platinum: '#7C3AED',
-}
+const COPPER = '#B5593C'
 
 const WORKOUT_LABELS: Record<string, string> = {
   push: 'Push', pull: 'Pull', legs: 'Legs', upper: 'Upper',
@@ -148,8 +144,8 @@ export default function HistoryPage() {
 
   if (!user) return null
 
-  const tier = user.tier ?? 'bronze'
-  const tierColor = TIER_COLORS[tier]
+  // Brand copper for accents. Tier colors (purple, grey) were unreadable on black.
+  const tierColor = COPPER
 
   const now = new Date()
   const year = now.getFullYear()
@@ -173,13 +169,9 @@ export default function HistoryPage() {
   const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' })
 
   // This week (Monday start)
-  const weekStart = new Date(now)
-  weekStart.setHours(0, 0, 0, 0)
-  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
+  const weekStart = startOfWeek(now)
   const weekWorkouts = workouts.filter(w => new Date(w.logged_at) >= weekStart)
-  const weekMiles = weekWorkouts.reduce((sum, w) => sum + (w.distance_meters ? w.distance_meters / METERS_PER_MILE : 0), 0)
-  const weekHr = weekWorkouts.map(w => w.heart_rate_avg).filter((h): h is number => typeof h === 'number' && h > 0)
-  const weekAvgHr = weekHr.length ? Math.round(weekHr.reduce((a, b) => a + b, 0) / weekHr.length) : null
+  const { miles: weekMiles, avgHr: weekAvgHr } = summarize(weekWorkouts)
 
   const grouped: Record<string, Workout[]> = {}
   workouts.forEach(w => {
@@ -211,15 +203,15 @@ export default function HistoryPage() {
           This Week
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-          <WeekStat label="Miles" value={weekMiles > 0 ? weekMiles.toFixed(1) : '0'} color={tierColor} />
-          <WeekStat label="Sessions" value={String(weekWorkouts.length)} color={tierColor} />
-          <WeekStat label="Avg HR" value={weekAvgHr ? String(weekAvgHr) : '–'} suffix={weekAvgHr ? 'bpm' : ''} color={tierColor} />
+          <WeekStat label="Miles" value={weekMiles > 0 ? weekMiles.toFixed(1) : '0'} color={TEXT} />
+          <WeekStat label="Sessions" value={String(weekWorkouts.length)} color={TEXT} />
+          <WeekStat label="Avg HR" value={weekAvgHr ? String(weekAvgHr) : '–'} suffix={weekAvgHr ? 'bpm' : ''} color={TEXT} />
         </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 16 }}>
-        <StatCard label="This month" value={monthSessions} unit="sessions" color={tierColor} />
-        <StatCard label="Points" value={monthPoints} unit="earned" color={tierColor} />
+        <StatCard label="This month" value={monthSessions} unit="sessions" color={TEXT} />
+        <StatCard label="Points" value={monthPoints} unit="earned" color={TEXT} />
         <StatCard label="Verified" value={monthVerified} unit={`of ${monthSessions}`} color="#22c55e" />
       </div>
 
@@ -228,11 +220,11 @@ export default function HistoryPage() {
           All Time
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <BigStat label="Total sessions" value={user.lifetime_sessions} color={tierColor} />
-          <BigStat label="Lifetime points" value={user.points_lifetime_earned} color={tierColor} />
-          <BigStat label="Best streak" value={user.longest_streak} suffix="days" color={tierColor} />
+          <BigStat label="Total sessions" value={user.lifetime_sessions} color={TEXT} />
+          <BigStat label="Lifetime points" value={user.points_lifetime_earned} color={TEXT} />
+          <BigStat label="Best streak" value={user.longest_streak} suffix="days" color={TEXT} />
           <BigStat label="Current streak" value={user.current_streak} suffix="days"
-            color={user.current_streak > 2 ? '#f59e0b' : user.current_streak > 0 ? tierColor : MUTED} />
+            color={user.current_streak > 2 ? '#f59e0b' : user.current_streak > 0 ? TEXT : MUTED} />
         </div>
       </div>
 
@@ -258,7 +250,7 @@ export default function HistoryPage() {
                     <div style={{
                       height: '100%',
                       width: `${(count / topTypes[0][1]) * 100}%`,
-                      background: i === 0 ? tierColor : i === 1 ? tierColor + '1AA' : tierColor + '55',
+                      background: i === 0 ? tierColor : i === 1 ? tierColor + 'AA' : tierColor + '55',
                       borderRadius: 99,
                     } } />
                   </div>
@@ -428,31 +420,6 @@ function WeekStat({ label, value, suffix = '', color }: { label: string; value: 
       </p>
     </div>
   )
-}
-
-const METERS_PER_MILE = 1609.344
-
-// "5.00 mi · 9:31/mi · 154 bpm" — only the parts the device gave us.
-// Pace for foot speeds (4 to 20 min/mi); mph for anything faster, like a ride.
-function deviceLine(w: Workout): string | null {
-  const parts: string[] = []
-  const miles = w.distance_meters ? w.distance_meters / METERS_PER_MILE : 0
-  if (miles >= 0.05) {
-    parts.push(`${miles.toFixed(2)} mi`)
-    const seconds = w.duration_seconds ?? w.duration_minutes * 60
-    if (seconds > 0) {
-      const secPerMile = seconds / miles
-      if (secPerMile >= 240 && secPerMile <= 1200) {
-        const m = Math.floor(secPerMile / 60)
-        const s = Math.round(secPerMile % 60)
-        parts.push(s === 60 ? `${m + 1}:00/mi` : `${m}:${String(s).padStart(2, '0')}/mi`)
-      } else if (secPerMile < 240) {
-        parts.push(`${(3600 / secPerMile).toFixed(1)} mph`)
-      }
-    }
-  }
-  if (w.heart_rate_avg) parts.push(`${w.heart_rate_avg} bpm`)
-  return parts.length ? parts.join(' · ') : null
 }
 
 function workoutAbbr(type: string) {
