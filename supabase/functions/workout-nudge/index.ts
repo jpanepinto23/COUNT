@@ -8,8 +8,8 @@ import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 // get_pending_nudges() picks recipients and skips Strava/Garmin placeholder
 // addresses. Each send is recorded in email_nudges so nobody gets one twice.
 //
-// POST {"dry_run": true, "user_id": "<uuid>", "nudge_type": "..."} renders an
-// email without sending or recording it.
+// POST {"dry_run": true, "user_id": "<uuid>", "nudge_type": "..."} with the
+// service role key renders an email without sending or recording it.
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const FROM_ADDRESS = Deno.env.get("NUDGE_FROM") ?? "COUNT <onboarding@resend.dev>";
@@ -154,6 +154,9 @@ Deno.serve(async (req: Request) => {
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { /* cron sends an empty body */ }
   if (body.dry_run) {
+    // Preview exposes a user's email and balance: service role only.
+    const auth = req.headers.get("Authorization") ?? "";
+    if (auth !== `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`) return json({ error: "forbidden" }, 403);
     const userId = String(body.user_id ?? "");
     const type = String(body.nudge_type ?? "first_workout_congrats");
     const { data: u } = await supabase.from("users").select("id, email, name").eq("id", userId).single();
