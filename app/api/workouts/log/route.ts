@@ -8,6 +8,7 @@ import {
   getTier,
 } from '@/lib/points'
 import { getTodaysStravaActivity } from '@/lib/strava'
+import { startOfDay, startOfPrevDay } from '@/lib/day'
 
 // The ONLY path that awards workout points. The client sends what the user did
 // (type, duration, effort, notes) — never how many points it's worth and never
@@ -74,8 +75,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 4. One session per day.
-  const todayStart = new Date()
-  todayStart.setHours(0, 0, 0, 0)
+  const todayStart = startOfDay()
   const { data: todaySession } = await admin
     .from('workouts')
     .select('id')
@@ -170,9 +170,7 @@ export async function POST(req: NextRequest) {
   const newSessions = profile.lifetime_sessions + 1
   const newTier = getTier(newSessions)
 
-  const yesterday = new Date()
-  yesterday.setDate(yesterday.getDate() - 1)
-  yesterday.setHours(0, 0, 0, 0)
+  const yesterday = startOfPrevDay()
   const { data: yesterdaySession } = await admin
     .from('workouts')
     .select('id')
