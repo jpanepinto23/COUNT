@@ -62,12 +62,12 @@ export default function LandingPage() {
 
   const cta = (
     <Link href="/auth/signup" style={{ display: 'inline-block', padding: '16px 36px', background: COPPER, color: INK, textDecoration: 'none', borderRadius: 12, fontSize: 16, fontWeight: 800, fontFamily: SANS, letterSpacing: 0.3, boxShadow: '0 4px 20px rgba(181,89,60,0.45)' }}>
-      Get 30% off NOBULL &rarr;
+      Sign up free &rarr;
     </Link>
   )
   const ctaNote = (
     <p style={{ fontFamily: MONO, fontSize: 12, color: 'rgba(245,240,234,0.8)', marginTop: 10 }}>
-      Free. No card. Two workouts unlocks it.
+      Free, no card. Two workouts unlocks 30% off NOBULL.
     </p>
   )
 
@@ -108,7 +108,7 @@ export default function LandingPage() {
       )}
 
       {/* Full-bleed photo hero */}
-      <div style={{ position: 'relative', overflow: 'hidden', background: '#0E0D0C', height: '72vw', minHeight: 420, maxHeight: 620 }}>
+      <div style={{ position: 'relative', overflow: 'hidden', background: '#0E0D0C', height: '72vw', minHeight: 560, maxHeight: 640 }}>
         <img src="/photos/hero.jpg" alt="" width={1374} height={768} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(10,8,7,0.55)' }} />
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 120, background: 'linear-gradient(to bottom, transparent, #111110)' }} />
@@ -117,12 +117,17 @@ export default function LandingPage() {
           <button aria-label="Menu" onClick={() => setMenuOpen(true)} style={{ background: 'rgba(0,0,0,0.45)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 8, padding: '9px 10px', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {[0, 1, 2].map(i => <span key={i} style={{ display: 'block', width: 18, height: 2, background: INK, borderRadius: 1 }} />)}
           </button>
-          <Link href="/auth/login" style={{ color: INK, fontSize: 13, fontWeight: 700, textDecoration: 'none', fontFamily: SANS, background: 'rgba(0,0,0,0.45)', padding: '8px 16px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)' }}>
-            Log in
-          </Link>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Link href="/auth/login" style={{ color: INK, fontSize: 13, fontWeight: 700, textDecoration: 'none', fontFamily: SANS, background: 'rgba(0,0,0,0.45)', padding: '8px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)' }}>
+              Log in
+            </Link>
+            <Link href="/auth/signup" style={{ color: INK, fontSize: 13, fontWeight: 800, textDecoration: 'none', fontFamily: SANS, background: COPPER, padding: '8px 14px', borderRadius: 8, border: `1px solid ${COPPER}` }}>
+              Sign up
+            </Link>
+          </div>
         </div>
 
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', textAlign: 'center' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '72px 24px 0', textAlign: 'center' }}>
           <Tally />
           <span style={{ fontFamily: SANS, fontSize: 'clamp(52px, 12vw, 96px)', fontWeight: 900, letterSpacing: '0.18em', textTransform: 'uppercase', lineHeight: 1, textShadow: '0 2px 24px rgba(0,0,0,0.6)', margin: '14px 0 12px' }}>
             COUNT
@@ -302,7 +307,7 @@ export default function LandingPage() {
           <span style={{ display: 'block', fontFamily: MONO, fontSize: 11, fontWeight: 400, color: MUTED }}>Free. No card.</span>
         </p>
         <Link href="/auth/signup" tabIndex={pastHero ? 0 : -1} style={{ flexShrink: 0, padding: '12px 20px', background: COPPER, color: INK, textDecoration: 'none', borderRadius: 10, fontSize: 15, fontWeight: 800, fontFamily: SANS }}>
-          Start free
+          Sign up free
         </Link>
       </div>
     </div>
