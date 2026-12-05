@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import AppleWatchWaitlist from '@/components/AppleWatchWaitlist'
+import PartnerWaitlist from '@/components/PartnerWaitlist'
 import { momentousOffer, isMomentousBfcm, MOMENTOUS_BFCM_BANNER, MOMENTOUS_BFCM_BANNER_TAG } from '@/lib/promos'
 
 const SANS = 'Archivo, sans-serif'
@@ -237,6 +238,7 @@ export default function LandingPage() {
             ))}
           </div>
           <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginTop: 14 }}>Prices in coins. A verified workout is 500, a manual log is 200. A 7-day streak adds 50%.</p>
+          <PartnerWaitlist />
         </div>
 
         {/* Reviews */}
