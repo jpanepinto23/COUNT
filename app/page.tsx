@@ -93,6 +93,7 @@ export default function LandingPage() {
             {[
               ['How it works', '#how'],
               ['What\u2019s in the store', '#store'],
+              ['Questions', '#faq'],
               ['About', '#about'],
               ['For brands', '/brands'],
               ['Request a brand', 'mailto:joe@countfitness.app?subject=Brand%20request%20for%20COUNT'],
@@ -155,17 +156,40 @@ export default function LandingPage() {
 
       <div style={{ maxWidth: 600, margin: '0 auto', padding: '8px 24px 56px' }}>
 
-        {/* Pitch, with the balance screen beside it */}
-        <div style={{ padding: '28px 0 36px', display: 'flex', gap: 28, alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <h1 style={{ fontFamily: SANS, fontSize: 'clamp(30px, 7vw, 40px)', fontWeight: 900, lineHeight: 1.05, letterSpacing: -0.5, marginBottom: 16 }}>
-              Cashing in sweat equity.
-            </h1>
-            <p style={{ color: MUTED, fontSize: 17, lineHeight: 1.6, maxWidth: 480 }}>
-              Log a workout or sync one from Strava. Every session earns coins. Two verified sessions get you 30% off at NOBULL. Every session after that stacks coins toward real discounts at Momentous, Thorne, and Trifecta. No card. No subscription. The brands pay, not you.
-            </p>
+        {/* Brand strip: who pays for your rewards */}
+        <div style={{ padding: '26px 0 6px', textAlign: 'center' }}>
+          <p style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: MUTED, marginBottom: 14 }}>Rewards from brands you already buy</p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 22, flexWrap: 'wrap' }}>
+            {REWARDS.map(r => (
+              <div key={r.brand} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <img src={r.logo} alt="" style={{ width: 26, height: 26, borderRadius: 6, objectFit: 'contain' }} />
+                <span style={{ fontFamily: SANS, fontSize: 15, fontWeight: 800 }}>{r.brand}</span>
+              </div>
+            ))}
           </div>
-          <img src="/shots/balance.jpg" alt="COUNT balance screen showing coins earned" width={640} height={1169} style={{ flex: '0 0 auto', width: 180, height: 'auto', margin: '0 auto', boxShadow: '0 18px 50px rgba(0,0,0,0.55)', borderRadius: 22 }} />
+        </div>
+
+        {/* Benefits */}
+        <div style={{ padding: '34px 0 36px' }}>
+          <h1 style={{ fontFamily: SANS, fontSize: 'clamp(30px, 7vw, 40px)', fontWeight: 900, lineHeight: 1.05, letterSpacing: -0.5, marginBottom: 20 }}>
+            Cashing in sweat equity.
+          </h1>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+            {[
+              ['Free. Actually free.', 'No card, no subscription. The brands pay for your rewards.'],
+              ['Verifies itself', 'Connect Garmin or Strava and workouts credit automatically.'],
+              ['First reward fast', 'Two verified workouts unlocks 30% off NOBULL.'],
+              ['Any kind of training', 'Runs, lifts, classes, rides. No wearable? Log it manually.'],
+            ].map(([t, d]) => (
+              <div key={t} style={{ display: 'flex', gap: 12, padding: '14px', background: '#171716', border: `1px solid ${LINE}`, borderRadius: 14 }}>
+                <span aria-hidden="true" style={{ width: 8, height: 8, marginTop: 7, borderRadius: '50%', background: COPPER, flexShrink: 0 }} />
+                <div>
+                  <p style={{ fontFamily: SANS, fontSize: 16, fontWeight: 800, marginBottom: 3 }}>{t}</p>
+                  <p style={{ color: MUTED, fontSize: 14, lineHeight: 1.5 }}>{d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* How it works */}
@@ -205,6 +229,7 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+          <div style={{ textAlign: 'center', marginTop: 24 }}>{cta}</div>
         </div>
 
         {/* The app */}
@@ -214,12 +239,14 @@ export default function LandingPage() {
           <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 12, scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch' }}>
             {[
               ['/shots/home.jpg', 'Today screen: coins, streak, log a workout'],
+              ['/shots/balance.jpg', 'Coin balance'],
               ['/shots/store.jpg', 'Rewards store: NOBULL, Momentous, Thorne, Trifecta'],
               ['/shots/nobull.jpg', 'Redeeming 30% off at NOBULL'],
             ].map(([src, alt]) => (
               <img key={src} src={src} alt={alt} width={640} height={1169} style={{ flex: '0 0 auto', width: 'calc(50% - 6px)', maxWidth: 220, height: 'auto', borderRadius: 22, boxShadow: '0 12px 36px rgba(0,0,0,0.5)', scrollSnapAlign: 'start' }} />
             ))}
           </div>
+          <div style={{ textAlign: 'center', marginTop: 24 }}>{cta}</div>
         </div>
 
         {/* Store */}
@@ -261,10 +288,30 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
+          <div style={{ textAlign: 'center', marginTop: 24 }}>{cta}</div>
+        </div>
+
+        {/* FAQ */}
+        <div id="faq" style={{ borderTop: `1px solid ${LINE}`, padding: '32px 0 8px' }}>
+          <h2 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, marginBottom: 14 }}>Questions</h2>
+          {[
+            ['Is it really free?', 'Yes. No card and no subscription. Partner brands fund the discounts because COUNT sends them active customers.'],
+            ['What counts as verified?', 'A workout synced from Garmin or Strava. Those earn 500 coins. Manual logs earn 200.'],
+            ['How fast is my first reward?', 'Two verified workouts gets you to 600 coins, which unlocks 30% off NOBULL.'],
+            ['I don\u2019t have a Garmin or use Strava.', 'Log workouts manually. They still earn coins, just fewer. Apple Watch support is on the waitlist.'],
+            ['Is there an app to download?', 'It runs in your browser. Add it to your home screen and it opens like any other app.'],
+          ].map(([q, a]) => (
+            <details key={q} style={{ borderBottom: `1px solid ${LINE}`, padding: '14px 0' }}>
+              <summary style={{ fontFamily: SANS, fontSize: 16, fontWeight: 800, cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+                {q}<span aria-hidden="true" style={{ color: COPPER, fontFamily: MONO }}>+</span>
+              </summary>
+              <p style={{ color: MUTED, fontSize: 15, lineHeight: 1.55, marginTop: 10 }}>{a}</p>
+            </details>
+          ))}
         </div>
 
         {/* About */}
-        <div id="about" style={{ padding: '36px 0 8px' }}>
+        <div id="about" style={{ borderTop: `1px solid ${LINE}`, padding: '32px 0 8px' }}>
           <h2 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, marginBottom: 14 }}>About COUNT</h2>
           <div style={{ color: MUTED, fontSize: 16, lineHeight: 1.65, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <p>I&rsquo;ve trained consistently for over fifteen years. Somewhere in year twelve I started wondering why the only thing my workouts earned me was the workout.</p>
