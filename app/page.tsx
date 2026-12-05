@@ -297,7 +297,7 @@ export default function LandingPage() {
           {[
             ['Is it really free?', 'Yes. No card and no subscription. Partner brands fund the discounts because COUNT sends them active customers.'],
             ['What counts as verified?', 'A workout synced from Garmin or Strava. Those earn 500 coins. Manual logs earn 200.'],
-            ['How fast is my first reward?', 'Two verified workouts gets you to 600 coins, which unlocks 30% off NOBULL.'],
+            ['How fast is my first reward?', 'Two verified workouts earn 1,000 coins, and 30% off NOBULL takes 600.'],
             ['I don\u2019t have a Garmin or use Strava.', 'Log workouts manually. They still earn coins, just fewer. Apple Watch support is on the waitlist.'],
             ['Is there an app to download?', 'It runs in your browser. Add it to your home screen and it opens like any other app.'],
           ].map(([q, a]) => (
