@@ -67,7 +67,7 @@ export default function LandingPage() {
   )
   const ctaNote = (
     <p style={{ fontFamily: MONO, fontSize: 12, color: 'rgba(245,240,234,0.8)', marginTop: 10 }}>
-      Free, no card. Two workouts unlocks 30% off NOBULL.
+      Free, no card. One workout unlocks 50% off Trifecta.
     </p>
   )
 
@@ -178,7 +178,7 @@ export default function LandingPage() {
             {[
               ['Free. Actually free.', 'No card, no subscription. The brands pay for your rewards.'],
               ['Verifies itself', 'Connect Garmin or Strava and workouts credit automatically.'],
-              ['First reward fast', 'Two verified workouts unlocks 30% off NOBULL.'],
+              ['First reward fast', 'One verified workout unlocks 50% off your first Trifecta order.'],
               ['Any kind of training', 'Runs, lifts, classes, rides. No wearable? Log it manually.'],
             ].map(([t, d]) => (
               <div key={t} style={{ display: 'flex', gap: 12, padding: '14px', background: '#171716', border: `1px solid ${LINE}`, borderRadius: 14 }}>
