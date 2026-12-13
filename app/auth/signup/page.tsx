@@ -7,6 +7,18 @@ import { createClient } from '@/lib/supabase'
 import { VERIFIED_POINTS } from '@/lib/points'
 
 
+// Fire-and-forget anonymous funnel event (see /api/funnel for the allowlist).
+function track(event: string) {
+  try {
+    const body = JSON.stringify({ event })
+    if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+      navigator.sendBeacon('/api/funnel', new Blob([body], { type: 'application/json' }))
+    } else {
+      fetch('/api/funnel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => null)
+    }
+  } catch { /* never block signup on tracking */ }
+}
+
 const STRAVA_ERRORS: Record<string, string> = {
   denied: 'Strava was not connected. Try again, or sign up with email below.',
   limit: 'Strava is limiting new connections to COUNT right now. Sign up with email below and connect Strava later from your profile.',
@@ -34,6 +46,13 @@ function SignupContent() {
   const garminError = searchParams.get('garmin_error')
   // Pre-fill referral code from URL ?ref=CODE.
   const [refCode, setRefCode] = useState(() => (searchParams.get('ref') ?? '').toUpperCase())
+
+  // Funnel: page view, plus any OAuth failure the callback bounced back here.
+  useEffect(() => {
+    track('signup_viewed')
+    if (stravaError) track(`signup_fail_strava_${STRAVA_ERRORS[stravaError] ? stravaError : 'failed'}`)
+    if (garminError) track(`signup_fail_garmin_${garminError === 'denied' ? 'denied' : 'failed'}`)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cheapest live reward, so the page can say exactly what the first win is.
   useEffect(() => {
@@ -72,6 +91,7 @@ function SignupContent() {
     }
     setLoading(true)
     setError('')
+    track('signup_submit_email')
 
     // The profile row, referral code, and referral link-up are all created
     // server-side by the on_auth_user_created trigger — the client just passes
@@ -87,6 +107,7 @@ function SignupContent() {
       },
     })
     if (signUpError || !data.user) {
+      track('signup_fail_email')
       setError(signUpError?.message ?? 'Signup failed')
       setLoading(false)
       return
@@ -167,7 +188,7 @@ function SignupContent() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <a
             href={garminHref}
-            onClick={() => setGoingToGarmin(true)}
+            onClick={() => { track('signup_click_garmin'); setGoingToGarmin(true) }}
             style={{ ...btnStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#007CC3', color: '#fff', fontSize: 16, padding: '17px', textDecoration: 'none', opacity: goingToGarmin ? 0.7 : 1 }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2 2 21h20L12 2zm0 5.2 6.1 11.6H5.9L12 7.2z" /></svg>
@@ -175,7 +196,7 @@ function SignupContent() {
           </a>
           <a
             href={stravaHref}
-            onClick={() => setGoingToStrava(true)}
+            onClick={() => { track('signup_click_strava'); setGoingToStrava(true) }}
             style={{ ...btnStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#FC4C02', color: '#fff', fontSize: 16, padding: '17px', textDecoration: 'none', opacity: goingToStrava ? 0.7 : 1 }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
