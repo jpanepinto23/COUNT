@@ -23,7 +23,7 @@ const CONTACT = 'joseph.s.panepinto@countfitness.app'
 const LIVE = [
   { brand: 'NOBULL', offer: '30% off', coins: 600, workouts: '2 verified workouts', logo: 'https://cdn.brandfetch.io/nobullproject.com/w/256/h/256' },
   { brand: 'Momentous', offer: momentousOffer(), coins: 600, workouts: '2 verified workouts', logo: 'https://cdn.brandfetch.io/livemomentous.com/w/256/h/256' },
-  { brand: 'Thorne', offer: '15% off', coins: 600, workouts: '2 verified workouts', logo: 'https://cdn.brandfetch.io/thorne.com/w/256/h/256' },
+  { brand: 'Thorne', offer: '10% off', coins: 600, workouts: '2 verified workouts', logo: 'https://cdn.brandfetch.io/thorne.com/w/256/h/256' },
   { brand: 'Trifecta', offer: '50% off a first order', coins: 500, workouts: '1 verified workout', logo: 'https://cdn.brandfetch.io/trifectanutrition.com/w/256/h/256' },
 ]
 
