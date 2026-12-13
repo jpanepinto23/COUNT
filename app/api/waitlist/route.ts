@@ -94,7 +94,7 @@ const dripSchedule = [
     body: `<p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#3A3530;"><strong>Live in the catalog right now:</strong></p>
       <p style="margin:0 0 12px 0;font-size:15px;line-height:1.6;color:#3A3530;"><strong>NOBULL</strong> &middot; 30% off training shoes and apparel.<br/>
       <strong>Momentous</strong> &middot; up to 35% off your first subscription, 14% off one-time.<br/>
-      <strong>Thorne</strong> &middot; 15% off your entire order.<br/>
+      <strong>Thorne</strong> &middot; 10% off your entire order.<br/>
       <strong>Trifecta</strong> &middot; 50% off your first meal order, 10% off after.</p>
       <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#3A3530;">Every one of these is 600 coins or less. Two verified workouts and you&rsquo;re there, one for Trifecta.</p>
       <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#3A3530;">We&rsquo;re picky about partners &mdash; only brands we&rsquo;d actually use. If there&rsquo;s a brand you want to see, hit reply and tell me.</p>`,

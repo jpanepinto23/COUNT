@@ -19,7 +19,7 @@ const REWARDS = [
   { brand: 'NOBULL',    what: '30% off shoes and gear',           coins: 600,  note: '2 verified workouts',  logo: 'https://cdn.brandfetch.io/nobullproject.com/w/256/h/256' },
   { brand: 'Trifecta',  what: '50% off first meal order',         coins: 500,  note: '1 verified workout',  logo: 'https://cdn.brandfetch.io/trifectanutrition.com/w/256/h/256' },
   { brand: 'Momentous', what: momentousOffer(), coins: 600, note: '2 verified workouts', logo: 'https://cdn.brandfetch.io/livemomentous.com/w/256/h/256' },
-  { brand: 'Thorne',    what: '15% off supplements',              coins: 600,  note: '2 verified workouts',  logo: 'https://cdn.brandfetch.io/thorne.com/w/256/h/256' },
+  { brand: 'Thorne',    what: '10% off supplements',              coins: 600,  note: '2 verified workouts',  logo: 'https://cdn.brandfetch.io/thorne.com/w/256/h/256' },
 ]
 
 function Tally({ size = 1 }: { size?: number }) {
@@ -220,7 +220,7 @@ export default function LandingPage() {
             {[
               ['1', 'Log or sync a workout', 'Connect Garmin or Strava and it verifies itself, or log it manually.'],
               ['2', 'Earn coins', '500 for a verified session, 200 for a manual log. A 7-day streak adds 50%.'],
-              ['3', 'Redeem with the brands', 'Discount codes at NOBULL, Momentous, Thorne, and Trifecta after two verified workouts.'],
+              ['3', 'Redeem with the brands', 'One verified workout (500 coins) unlocks 50% off Trifecta. Two unlock the 600-coin codes at NOBULL, Momentous, and Thorne.'],
             ].map(([n, t, d]) => (
               <div key={n} style={{ padding: '16px', background: '#171716', border: `1px solid ${LINE}`, borderRadius: 14 }}>
                 <p style={{ fontFamily: MONO, fontSize: 12, color: COPPER, marginBottom: 8 }}>{n}</p>
@@ -297,7 +297,7 @@ export default function LandingPage() {
           {[
             ['Is it really free?', 'Yes. No card and no subscription. Partner brands fund the discounts because COUNT sends them active customers.'],
             ['What counts as verified?', 'A workout synced from Garmin or Strava. Those earn 500 coins. Manual logs earn 200.'],
-            ['How fast is my first reward?', 'Two verified workouts earn 1,000 coins, and 30% off NOBULL takes 600.'],
+            ['How fast is my first reward?', 'One verified workout earns 500 coins, enough for 50% off your first Trifecta order. Two verified workouts earn 1,000 coins and unlock the 600-coin rewards, like 30% off NOBULL.'],
             ['I don\u2019t have a Garmin or use Strava.', 'Log workouts manually. They still earn coins, just fewer. Apple Watch support is on the waitlist.'],
             ['Is there an app to download?', 'It runs in your browser. Add it to your home screen and it opens like any other app.'],
           ].map(([q, a]) => (
