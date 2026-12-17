@@ -38,13 +38,17 @@ export async function GET() {
 
   const [{ data: workouts }, { data: redemptions }] = memberIds.length
     ? await Promise.all([
-        admin.from('workouts').select('user_id, verified').in('user_id', memberIds),
+        admin.from('workouts').select('user_id, verified, logged_at').in('user_id', memberIds),
         admin.from('redemptions').select('user_id').in('user_id', memberIds),
       ])
-    : [{ data: [] as { user_id: string; verified: boolean }[] }, { data: [] as { user_id: string }[] }]
+    : [{ data: [] as { user_id: string; verified: boolean; logged_at: string }[] }, { data: [] as { user_id: string }[] }]
 
   const verifiedUsers = new Set((workouts ?? []).filter(w => w.verified).map(w => w.user_id))
   const manualUsers = new Set((workouts ?? []).filter(w => !w.verified).map(w => w.user_id))
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  const activeUsers = new Set((workouts ?? []).filter(w => new Date(w.logged_at).getTime() >= weekAgo).map(w => w.user_id))
+  const workouts7d: Record<string, number> = {}
+  for (const w of workouts ?? []) if (new Date(w.logged_at).getTime() >= weekAgo) workouts7d[w.user_id] = (workouts7d[w.user_id] ?? 0) + 1
 
   const rows = (cohorts ?? []).map(c => {
     const ms = (members ?? []).filter(m => m.gym_id === c.id).map(m => m.id)
@@ -57,6 +61,8 @@ export async function GET() {
       signups: ms.length,
       first_verified: ms.filter(id => verifiedUsers.has(id)).length,
       first_manual: ms.filter(id => manualUsers.has(id)).length,
+      active_7d: ms.filter(id => activeUsers.has(id)).length,
+      workouts_7d: ms.reduce((n, id) => n + (workouts7d[id] ?? 0), 0),
       redemptions: (redemptions ?? []).filter(r => set.has(r.user_id)).length,
     }
   })

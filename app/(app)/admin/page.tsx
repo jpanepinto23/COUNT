@@ -15,7 +15,7 @@ const GREEN = '#16a34a'
 
 type Tab = 'signups' | 'activity' | 'redemptions' | 'pilot' | 'cohorts'
 
-interface CohortRow { id: string; name: string; slug: string; kind: 'gym' | 'coach'; signups: number; first_verified: number; first_manual: number; redemptions: number }
+interface CohortRow { id: string; name: string; slug: string; kind: 'gym' | 'coach'; signups: number; first_verified: number; first_manual: number; active_7d: number; workouts_7d: number; redemptions: number }
 interface CohortData { cohorts: CohortRow[]; trains_with: Record<string, number>; apple_watch_waitlist: number }
 const TRAINS_WITH_LABELS: Record<string, string> = { garmin: 'Garmin', strava: 'Strava', apple_watch: 'Apple Watch', fitbit: 'Fitbit', manual: 'Just my phone (manual)', other: 'Other' }
 
@@ -251,10 +251,10 @@ export default function AdminPage() {
             {cohortData && (
               <>
                 <div style={{ overflowX: 'auto', background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12 }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: TEXT, minWidth: 560 }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: TEXT, minWidth: 720 }}>
                     <thead>
                       <tr style={{ color: MUTED, textAlign: 'left' }}>
-                        {['Cohort', 'Type', 'Link', 'Signups', 'First verified', 'First manual', 'Redemptions'].map(h => (
+                        {['Cohort', 'Type', 'Link', 'Signups', 'First verified', 'First manual', 'Active 7d', 'Workouts 7d', 'Redemptions'].map(h => (
                           <th key={h} style={{ padding: '10px 12px', fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.8, borderBottom: `1px solid ${BORDER}` }}>{h}</th>
                         ))}
                       </tr>
@@ -268,6 +268,8 @@ export default function AdminPage() {
                           <td style={{ padding: '10px 12px' }}>{c.signups}</td>
                           <td style={{ padding: '10px 12px' }}>{c.first_verified}</td>
                           <td style={{ padding: '10px 12px' }}>{c.first_manual}</td>
+                          <td style={{ padding: '10px 12px' }}>{c.active_7d}</td>
+                          <td style={{ padding: '10px 12px' }}>{c.workouts_7d}</td>
                           <td style={{ padding: '10px 12px' }}>{c.redemptions}</td>
                         </tr>
                       ))}
