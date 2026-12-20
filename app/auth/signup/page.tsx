@@ -208,6 +208,9 @@ function SignupContent() {
         <p style={{ color: '#8A8680', fontSize: 12, textAlign: 'center', marginTop: 10, lineHeight: 1.5 }}>
           One tap. We only read your activities and never post.
         </p>
+        <p style={{ color: '#F5F0EA', fontSize: 13, textAlign: 'center', marginTop: 8, lineHeight: 1.5 }}>
+          <strong>Apple Watch?</strong> Tap Continue with Strava. Strava syncs your Watch workouts, and they count as verified.
+        </p>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0 14px' }}>
           <div style={{ flex: 1, height: 1, background: '#2E2C29' }} />
@@ -233,7 +236,7 @@ function SignupContent() {
           </button>
         </form>
         <p style={{ color: '#8A8680', fontSize: 12, textAlign: 'center', marginTop: 10, lineHeight: 1.5 }}>
-          No tracker? You can log workouts manually. Apple Watch is coming soon. You must be 13 or older.
+          No tracker? You can log workouts manually. You must be 13 or older.
         </p>
 
         <div style={{ marginTop: 20, textAlign: 'center' }}>
