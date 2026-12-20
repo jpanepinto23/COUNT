@@ -298,7 +298,7 @@ export default function LandingPage() {
             ['Is it really free?', 'Yes. No card and no subscription. Partner brands fund the discounts because COUNT sends them active customers.'],
             ['What counts as verified?', 'A workout synced from Garmin or Strava. Those earn 500 coins. Manual logs earn 200.'],
             ['How fast is my first reward?', 'One verified workout earns 500 coins, enough for 50% off your first Trifecta order. Two verified workouts earn 1,000 coins and unlock the 600-coin rewards, like 30% off NOBULL.'],
-            ['I don\u2019t have a Garmin or use Strava.', 'Log workouts manually. They still earn coins, just fewer. Apple Watch support is on the waitlist.'],
+            ['I don\u2019t have a Garmin or use Strava.', 'Apple Watch works through Strava: turn on Health sync in the Strava app and your Watch workouts verify automatically. No watch at all? Log workouts manually. They still earn coins, just fewer.'],
             ['Is there an app to download?', 'It runs in your browser. Add it to your home screen and it opens like any other app.'],
           ].map(([q, a]) => (
             <details key={q} style={{ borderBottom: `1px solid ${LINE}`, padding: '14px 0' }}>
