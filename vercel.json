@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/streak-notify",
       "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron/garmin-refresh",
+      "schedule": "15 9 * * *"
     }
   ]
 }
