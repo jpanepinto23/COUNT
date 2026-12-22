@@ -336,6 +336,7 @@ export default function LandingPage() {
         {/* Footer */}
         <div style={{ borderTop: `1px solid ${LINE}`, paddingTop: 24, marginTop: 28, display: 'flex', justifyContent: 'center', gap: 20, flexWrap: 'wrap' }}>
           <a href="https://instagram.com/countfitness.app" target="_blank" rel="noopener" style={{ color: MUTED, fontSize: 12, textDecoration: 'none', fontFamily: MONO }}>Instagram</a>
+          <a href="/blog" style={{ color: MUTED, fontSize: 12, textDecoration: 'none', fontFamily: MONO }}>Blog</a>
           <a href="/brands" style={{ color: MUTED, fontSize: 12, textDecoration: 'none', fontFamily: MONO }}>For brands</a>
           <a href="/terms" style={{ color: MUTED, fontSize: 12, textDecoration: 'none', fontFamily: MONO }}>Terms</a>
           <a href="/privacy" style={{ color: MUTED, fontSize: 12, textDecoration: 'none', fontFamily: MONO }}>Privacy</a>
