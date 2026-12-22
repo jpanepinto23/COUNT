@@ -42,6 +42,9 @@ export function getStreakMultiplierLabel(streak: number): string {
 // Referral bonus actually paid (award_referral_bonus trigger): 500 coins to BOTH people
 // when the referred member logs their first verified workout. Same for every tier.
 export const REFERRAL_BONUS = 500
+// A referrer is paid for at most this many friends per rolling 30 days; past it,
+// the friend is still paid and the referrer's half is held for review.
+export const REFERRAL_MONTHLY_CAP = 10
 
 // Legacy tier ladder. No longer paid out; kept for reference only.
 export function getReferralPoints(tier: Tier): number {

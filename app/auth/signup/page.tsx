@@ -4,7 +4,8 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
-import { VERIFIED_POINTS } from '@/lib/points'
+import { VERIFIED_POINTS, REFERRAL_BONUS } from '@/lib/points'
+import { cleanRefCode, getStoredRef } from '@/lib/attribution'
 
 
 // Fire-and-forget anonymous funnel event (see /api/funnel for the allowlist).
@@ -44,8 +45,10 @@ function SignupContent() {
 
   const stravaError = searchParams.get('strava_error')
   const garminError = searchParams.get('garmin_error')
-  // Pre-fill referral code from URL ?ref=CODE.
-  const [refCode, setRefCode] = useState(() => (searchParams.get('ref') ?? '').toUpperCase())
+  // Pre-fill referral code from URL ?ref=CODE, else from an earlier invite-link visit.
+  const [refCode, setRefCode] = useState(() => cleanRefCode(searchParams.get('ref')))
+  // First name of the member whose code this is ("Mike invited you").
+  const [inviter, setInviter] = useState<string | null>(null)
 
   // Funnel: page view, plus any OAuth failure the callback bounced back here.
   useEffect(() => {
@@ -66,6 +69,26 @@ function SignupContent() {
         if (data && data[0]) setFirstReward(data[0])
       })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!refCode) {
+      const stored = getStoredRef()
+      if (stored) setRefCode(stored)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Look up who invited them. Debounced so typing a code by hand doesn't spam the lookup.
+  const lookupRef = cleanRefCode(refCode)
+  useEffect(() => {
+    if (lookupRef.length < 4) { setInviter(null); return }
+    let cancelled = false
+    const t = setTimeout(() => {
+      supabase
+        .rpc('referral_inviter', { p_code: lookupRef })
+        .then(({ data }) => { if (!cancelled) setInviter(typeof data === 'string' && data ? data : null) })
+    }, 300)
+    return () => { cancelled = true; clearTimeout(t) }
+  }, [lookupRef]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const gym = searchParams.get('gym')
@@ -125,7 +148,7 @@ function SignupContent() {
     router.replace('/connect')
   }
 
-  const cleanRef = refCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const cleanRef = cleanRefCode(refCode)
   const stravaParams = new URLSearchParams()
   if (cleanRef) stravaParams.set('ref', cleanRef)
   if (gymSlug) stravaParams.set('gym', gymSlug)
@@ -133,7 +156,9 @@ function SignupContent() {
   const stravaHref = '/api/strava/start' + (stravaQuery ? `?${stravaQuery}` : '')
   const garminHref = '/api/garmin/start' + (stravaQuery ? `?${stravaQuery}` : '')
   const cost = firstReward?.point_cost ?? 600
-  const workoutsNeeded = Math.max(1, Math.ceil(cost / VERIFIED_POINTS))
+  // With a valid invite, the first verified workout also pays the invite bonus.
+  const inviteBonus = inviter ? REFERRAL_BONUS : 0
+  const workoutsNeeded = Math.max(1, Math.ceil(Math.max(0, cost - inviteBonus) / VERIFIED_POINTS))
   const steps = [
     'Connect a tracker',
     ...Array.from({ length: workoutsNeeded }, (_, i) => `Workout ${i + 1}`),
@@ -148,6 +173,15 @@ function SignupContent() {
         <div style={{ marginBottom: 20, display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(181,89,60,0.10)', border: '1px solid rgba(181,89,60,0.25)', borderRadius: 20, padding: '5px 14px' }}>
           <div style={{ width: 5, height: 5, borderRadius: '50%', background: '#B5593C' }} />
           <span style={{ fontSize: 12, fontWeight: 700, color: '#B5593C', letterSpacing: 0.5, fontFamily: 'Archivo, sans-serif' }}>{cohort ? (cohort.kind === 'coach' ? `Invited by ${cohort.name}` : `Joining ${cohort.name}`) : 'Joining via invite link'}</span>
+        </div>
+      )}
+
+      {inviter && (
+        <div style={{ width: '100%', maxWidth: 380, marginBottom: 20, background: 'rgba(181,89,60,0.10)', border: '1px solid rgba(181,89,60,0.30)', borderRadius: 14, padding: '12px 14px' }}>
+          <p style={{ color: '#F5F0EA', fontSize: 15, fontWeight: 800, fontFamily: 'Archivo, sans-serif', margin: '0 0 4px' }}>{inviter} invited you to COUNT</p>
+          <p style={{ color: '#C9C1B6', fontSize: 13, lineHeight: 1.45, margin: 0 }}>
+            You both get {REFERRAL_BONUS} bonus coins when you log your first verified workout, so that workout earns you {(VERIFIED_POINTS + REFERRAL_BONUS).toLocaleString()} coins.
+          </p>
         </div>
       )}
 
@@ -172,7 +206,7 @@ function SignupContent() {
             ))}
           </div>
           <p style={{ color: '#B0A89E', fontSize: 13, lineHeight: 1.45, margin: 0 }}>
-            {workoutsNeeded} {workoutsNeeded === 1 ? 'workout' : 'workouts'} gets you a {firstReward ? firstReward.brand_name : 'brand'} discount. They can be workouts you were doing anyway.
+            {workoutsNeeded} {workoutsNeeded === 1 ? 'workout' : 'workouts'}{inviter ? ' with your invite bonus' : ''} gets you a {firstReward ? firstReward.brand_name : 'brand'} discount. They can be workouts you were doing anyway.
           </p>
         </div>
 

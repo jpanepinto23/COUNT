@@ -141,6 +141,9 @@ FOR EACH ROW EXECUTE FUNCTION update_leaderboard_on_workout();
 
 -- ============================================================
 -- REFERRALS (run this migration after initial schema setup)
+-- NOTE: superseded by supabase/migrations/20261222_referral_loop_hardening.sql,
+-- which locks writes to the signup trigger, adds UNIQUE(referred_id), payout
+-- bookkeeping columns, and the live handle_new_user / award_referral_bonus.
 -- ============================================================
 
 -- Add referral columns to users
