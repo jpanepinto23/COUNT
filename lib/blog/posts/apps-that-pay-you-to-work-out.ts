@@ -9,7 +9,7 @@ const post: Post = {
   body: `
 A handful of apps will reward you for exercise. Very few pay cash, and they differ a lot in what they count as a workout. This post covers the ones still running at the end of 2026 and what each one pays.
 
-I built COUNT, which is one of them. I've trained consistently for more than fifteen years, and somewhere around year twelve I started wondering why the only thing my workouts earned me was the workout. That's where COUNT came from. I've included it because it fits the search, and I've tried to be fair about where the others are better.
+I built COUNT, which is one of them. I've trained consistently for more than fifteen years, and somewhere around year twelve I started wondering why the only thing my workouts earned me was the workout. That's where COUNT came from. I've included it because it fits the search. I haven't used the other apps here myself, so what I say about them comes from their own help pages and from reviews I link to, and I've tried to be fair about where they're better.
 
 If you only read one paragraph: walkers get the most from Sweatcoin, runners and cyclists on Strava should link adidas adiClub, John Hancock life insurance customers should look at Vitality, and people who lift or take classes will earn more from a workout based app like COUNT.
 

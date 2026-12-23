@@ -50,7 +50,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    author: { '@type': 'Person', name: 'Joe Panepinto' },
+    author: { '@type': 'Organization', name: 'COUNT', url: 'https://www.countfitness.app' },
     publisher: { '@type': 'Organization', name: 'COUNT', url: 'https://www.countfitness.app' },
     mainEntityOfPage: `https://www.countfitness.app/blog/${post.slug}`,
   }
@@ -66,7 +66,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
         <Link href="/blog" style={{ fontFamily: MONO, fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: COPPER, textDecoration: 'none' }}>Blog</Link>
         <article>
           <h1 style={{ fontFamily: SANS, fontSize: 'clamp(30px, 7vw, 40px)', fontWeight: 900, lineHeight: 1.1, margin: '12px 0 14px' }}>{post.title}</h1>
-          <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 32 }}>By Joe Panepinto, founder of COUNT &middot; {formatDate(post.date)}</p>
+          <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 32 }}>By COUNT &middot; {formatDate(post.date)}</p>
           <Markdown source={post.body} />
         </article>
         <SignupBox />
