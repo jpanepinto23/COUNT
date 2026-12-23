@@ -30,10 +30,38 @@ function externalReferrerHost(): string | null {
   }
 }
 
+// Invite code from a friend's link (?ref=CODE). Kept for 30 days so it survives
+// the friend browsing the homepage, a /join page, or coming back later before
+// signing up. The latest invite link wins.
+const REF_KEY = 'count_ref'
+const REF_TTL_MS = 30 * 24 * 60 * 60 * 1000
+
+export function cleanRefCode(raw: string | null | undefined): string {
+  return (raw ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
+}
+
+/** The invite code saved from an earlier ?ref= visit, if it hasn't expired. */
+export function getStoredRef(): string | null {
+  try {
+    const raw = localStorage.getItem(REF_KEY)
+    if (!raw) return null
+    const { code, at } = JSON.parse(raw) as { code: string; at: number }
+    if (!code || Date.now() - at > REF_TTL_MS) {
+      localStorage.removeItem(REF_KEY)
+      return null
+    }
+    return cleanRefCode(code) || null
+  } catch {
+    return null
+  }
+}
+
 /** Call on every page load. Returns the utm_source for this session, if any. */
 export function captureAttribution(): string | null {
   try {
     const params = new URLSearchParams(window.location.search)
+    const ref = cleanRefCode(params.get('ref'))
+    if (ref.length >= 4) localStorage.setItem(REF_KEY, JSON.stringify({ code: ref, at: Date.now() }))
     const utm = params.get('utm_source')
     if (utm) sessionStorage.setItem(SESSION_UTM_KEY, utm)
 

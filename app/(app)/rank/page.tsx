@@ -5,10 +5,10 @@ import { getTier, getTierLabel, REFERRAL_BONUS, getNextTierSessions, VERIFIED_PO
 import Icon from '@/components/Icon'
 
 const TIERS = [
-  { key: 'bronze',   label: 'Bronze',   range: '0–29 sessions',   multiplier: '300 / referral', color: '#B5593C', perks: ['300 coins per referral', 'Access to all rewards'] },
+  { key: 'bronze',   label: 'Bronze',   range: '0–29 sessions',   multiplier: '500 / referral', color: '#B5593C', perks: ['500 coins per referral', 'Access to all rewards'] },
   { key: 'silver',   label: 'Silver',   range: '30–59 sessions',  multiplier: '500 / referral', color: '#6B7280', perks: ['500 coins per referral', 'Priority reward access', 'Streak badges'] },
-  { key: 'gold',     label: 'Gold',     range: '60–119 sessions', multiplier: '750 / referral', color: '#D97706', perks: ['750 coins per referral', 'Exclusive gold rewards', 'Monthly bonus points'] },
-  { key: 'platinum', label: 'Platinum', range: '120+ sessions',   multiplier: '1000 / referral', color: '#7C3AED', perks: ['1000 coins per referral', 'Platinum-only rewards', 'Top 3 leaderboard bonus'] },
+  { key: 'gold',     label: 'Gold',     range: '60–119 sessions', multiplier: '500 / referral', color: '#D97706', perks: ['500 coins per referral', 'Exclusive gold rewards', 'Monthly bonus points'] },
+  { key: 'platinum', label: 'Platinum', range: '120+ sessions',   multiplier: '500 / referral', color: '#7C3AED', perks: ['500 coins per referral', 'Platinum-only rewards', 'Top 3 leaderboard bonus'] },
 ]
 
 const MILESTONES = [

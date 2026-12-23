@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth-context'
 import { createClient } from '@/lib/supabase'
 import { getStreakMultiplier } from '@/lib/points'
 import FirstRewardProgress from '@/components/FirstRewardProgress'
+import InviteFriends from '@/components/InviteFriends'
 import { deviceLine, summarize } from '@/lib/workout-stats'
 
 // ===== Design tokens (per Claude Design handoff) =====
@@ -876,6 +877,13 @@ export default function HomePage() {
           )}
         </button>
       </div>
+
+      {/* Invite friends: both people get the referral bonus on the friend's first verified workout */}
+      {user?.referral_code && (
+        <div style={{ padding: '20px 16px 0' }}>
+          <InviteFriends code={user.referral_code} compact />
+        </div>
+      )}
 
       {/* Featured peek — link to /rewards */}
       <div style={{ padding: '20px 16px 0' }}>
