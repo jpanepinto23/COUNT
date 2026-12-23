@@ -33,7 +33,7 @@ Members earn points on purchases and get early access to drops. It matters most 
 
 ## 30% off through COUNT
 
-I built COUNT, so factor that in.
+I built COUNT, so factor that in. I also train in NOBULL, and I've redeemed this reward myself.
 
 COUNT is a free app that pays you in coins for working out. Your workout each day earns 500 coins if it syncs from Garmin or Strava, or 200 if you log it by hand. The NOBULL reward in the COUNT store is **30% off for 600 coins**, which is two verified workouts. That's a larger discount than the first order code or the community discount, though you'll need a couple of days of training to earn it.
 

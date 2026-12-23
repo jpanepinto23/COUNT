@@ -9,9 +9,15 @@ const post: Post = {
   body: `
 A handful of apps will reward you for exercise. Very few pay cash, and they differ a lot in what they count as a workout. This post covers the ones still running at the end of 2026 and what each one pays.
 
-I built COUNT, which is one of them. I've included it because it fits the search, and I've tried to be fair about where the others are better.
+I built COUNT, which is one of them. I've trained consistently for more than fifteen years, and somewhere around year twelve I started wondering why the only thing my workouts earned me was the workout. That's where COUNT came from. I've included it because it fits the search. I haven't used the other apps here myself, so what I say about them comes from their own help pages and from reviews I link to, and I've tried to be fair about where they're better.
 
 If you only read one paragraph: walkers get the most from Sweatcoin, runners and cyclists on Strava should link adidas adiClub, John Hancock life insurance customers should look at Vitality, and people who lift or take classes will earn more from a workout based app like COUNT.
+
+## Why the type of training matters
+
+My own week is a good example of why these apps pay so differently. Most mornings I'm training by about 6:15. In a normal week that's three runs of five or six miles, with a longer one on the weekend, two or three strength sessions of around 45 minutes, and a HIIT class now and then. Everything records on a Garmin Forerunner 965 and syncs to Garmin Connect, Strava and COUNT.
+
+This winter most of those runs have been on a treadmill. A step app counts the runs but not much of the lifting. A GPS based program like Strava's adidas link counts neither, because a treadmill run has no GPS. A workout based app counts all of it. Which kind fits you depends on what your week looks like.
 
 ## Most of these pay in points
 
@@ -52,7 +58,7 @@ COUNT pays per workout instead of per step. A workout that syncs from Garmin or 
 - Up to 35% off a first Momentous subscription for 600 coins
 - 10% off Thorne for 600 coins
 
-Lifting and classes count the same as a run, and one verified workout is enough for the Trifecta reward. It's free and asks for no card. The store only has four brands so far, the rewards are discounts rather than cash or free product, and there's no app store download. You use it in your browser and can add it to your home screen.
+Lifting and classes count the same as a run, and one verified workout is enough for the Trifecta reward. I've used my own coins on the Thorne reward, and getting a code for something I was going to buy anyway is the whole idea. It's free and asks for no card. The store only has four brands so far, the rewards are discounts rather than cash or free product, and there's no app store download. You use it in your browser and can add it to your home screen.
 
 [[cta]]
 

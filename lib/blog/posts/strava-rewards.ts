@@ -31,6 +31,10 @@ COUNT pays per workout rather than per mile, and it doesn't need GPS. A strength
 
 If you track workouts on an Apple Watch, turn on Health sync in the Strava app. Watch workouts then go to Strava and on to COUNT.
 
+## What this looks like in practice
+
+I record everything on a Garmin Forerunner 965, and it syncs to Strava on its own. This winter most of my runs have been on a treadmill at 6am, plus two or three strength sessions a week. On adiClub, none of the treadmill runs or lifts would earn a point, because none of them have GPS. On COUNT, each of those mornings counts as a verified workout, since the watch recorded heart rate.
+
 [[cta]]
 
 ## Using both
