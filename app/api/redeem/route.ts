@@ -12,11 +12,25 @@ import { cookies } from 'next/headers'
 async function sendEmail(to: string, subject: string, html: string) {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ from: 'COUNT Rewards <onboarding@resend.dev>', to, subject, html }),
-  })
+  // The redemption is already recorded by this point, so an email problem is
+  // logged and never fails the request.
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      // Must be the verified domain. Resend's test address only delivers to the account owner.
+      body: JSON.stringify({
+        from: 'COUNT Rewards <joe@countfitness.app>',
+        reply_to: 'joseph.s.panepinto@countfitness.app',
+        to,
+        subject,
+        html,
+      }),
+    })
+    if (!res.ok) console.error('Reward email rejected:', res.status, await res.text())
+  } catch (err) {
+    console.error('Reward email failed:', err)
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -53,6 +67,20 @@ export async function POST(req: NextRequest) {
     }
     if (!profile) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 400 })
+    }
+
+    // A code reward with no code falls back to its link. With neither, there is
+    // nothing to hand over, so stop before any coins are taken.
+    const fulfillmentValue: string | null = reward.fulfillment_value ?? null
+    const affiliateUrl: string | null = reward.affiliate_url ?? null
+    let rewardType: string = reward.reward_type ?? 'gift_card'
+    if (rewardType === 'discount_code' && !fulfillmentValue && affiliateUrl) rewardType = 'affiliate_link'
+    if (
+      (rewardType === 'discount_code' && !fulfillmentValue) ||
+      (rewardType === 'affiliate_link' && !affiliateUrl)
+    ) {
+      console.error('Reward has nothing to deliver:', reward.id, reward.brand_name)
+      return NextResponse.json({ error: 'Reward not available' }, { status: 404 })
     }
 
     // Accounts created from Strava have no real email until the user adds one.
@@ -96,9 +124,6 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Build fulfillment content from DB values only.
-    const rewardType: string = reward.reward_type ?? 'gift_card'
-    const fulfillmentValue: string | null = reward.fulfillment_value ?? null
-    const affiliateUrl: string | null = reward.affiliate_url ?? null
     const brandName: string = reward.brand_name
     const productName: string = reward.product_name
     const userEmail: string = profile.email
