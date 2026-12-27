@@ -99,3 +99,17 @@ export function calculatePoints({
     verifiedBonus: verified ? VERIFIED_POINTS - UNVERIFIED_POINTS : 0,
   }
 }
+
+// A manual log that a tracker later confirms pays what it would have paid if it
+// had been verified from the start: the flat verified amount times the streak
+// multiplier already recorded on the workout.
+export function getVerifiedUpgrade(workout: {
+  total_points_earned: number
+  multiplier_applied: number | null
+}): { base: number; total: number; topUp: number } {
+  const total = Math.max(
+    Math.round(VERIFIED_POINTS * (Number(workout.multiplier_applied) || 1)),
+    workout.total_points_earned
+  )
+  return { base: VERIFIED_POINTS, total, topUp: total - workout.total_points_earned }
+}

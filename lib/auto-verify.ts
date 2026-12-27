@@ -3,7 +3,7 @@
 // app/(app)/log/page.tsx (points, streak, tier, referral) and enforces COUNT's
 // one-credited-session-per-day rule server-side.
 
-import { calculatePoints, getTier } from '@/lib/points'
+import { calculatePoints, getTier, getVerifiedUpgrade } from '@/lib/points'
 import { startOfDay, startOfNextDay, startOfPrevDay } from '@/lib/day'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -27,13 +27,13 @@ export interface TrackedActivity {
   activityName: string
 }
 
-export type CreditOutcome = 'not_today' | 'already_verified' | 'upgraded' | 'minted' | 'no_user'
+export type CreditOutcome = 'not_today' | 'already_verified' | 'upgraded' | 'minted' | 'no_user' | 'failed'
 
 /**
  * Credit a tracker activity against today's workout:
  *   - activity not from today            → nothing (one credit per day, today only)
  *   - today's workout already verified   → nothing
- *   - today's workout logged unverified  → upgrade to verified (+25%)
+ *   - today's workout logged unverified  → upgrade to verified, topped up to the full verified payout
  *   - no workout today                   → create a verified workout + award coins
  */
 export async function creditActivity(supabase: any, userId: string, a: TrackedActivity): Promise<CreditOutcome> {
@@ -44,7 +44,7 @@ export async function creditActivity(supabase: any, userId: string, a: TrackedAc
 
   const { data: todayWorkouts } = await supabase
     .from('workouts')
-    .select('id, verified, total_points_earned')
+    .select('id, verified, total_points_earned, multiplier_applied')
     .eq('user_id', userId)
     .gte('logged_at', todayStart.toISOString())
     .lte('logged_at', todayEnd.toISOString())
@@ -55,9 +55,10 @@ export async function creditActivity(supabase: any, userId: string, a: TrackedAc
 
   if (existing) {
     if (existing.verified) return 'already_verified'
-    const verifiedTotal = Math.round(existing.total_points_earned * 1.25)
-    const diff = verifiedTotal - existing.total_points_earned
-    await supabase.from('workouts').update({
+    const upgrade = getVerifiedUpgrade(existing)
+    // The verified = false filter makes this a one-time claim: if Garmin and
+    // Strava both report the same workout at once, only one of them pays.
+    const { data: claimed, error: upgradeErr } = await supabase.from('workouts').update({
       verified: true,
       verification_method: a.deviceType,
       heart_rate_avg: a.heartRateAvg,
@@ -65,10 +66,17 @@ export async function creditActivity(supabase: any, userId: string, a: TrackedAc
       distance_meters: a.distanceMeters ?? null,
       duration_seconds: a.durationSeconds,
       calories: a.calories,
-      total_points_earned: verifiedTotal,
-    }).eq('id', existing.id)
-    if (diff > 0) {
-      await supabase.rpc('increment_user_points', { p_user_id: userId, p_points: diff })
+      base_points: upgrade.base,
+      total_points_earned: upgrade.total,
+    }).eq('id', existing.id).eq('verified', false).select('id')
+    if (upgradeErr) {
+      console.error('[auto-verify] workout upgrade failed', existing.id, upgradeErr.message)
+      return 'failed'
+    }
+    if (!claimed || claimed.length === 0) return 'already_verified'
+    if (upgrade.topUp > 0) {
+      const { error: pointsErr } = await supabase.rpc('increment_user_points', { p_user_id: userId, p_points: upgrade.topUp })
+      if (pointsErr) console.error('[auto-verify] coin top-up failed', existing.id, upgrade.topUp, pointsErr.message)
     }
     return 'upgraded'
   }
