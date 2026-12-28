@@ -313,6 +313,7 @@ export default function LandingPage() {
         {/* About */}
         <div id="about" style={{ borderTop: `1px solid ${LINE}`, padding: '32px 0 8px' }}>
           <h2 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, marginBottom: 14 }}>About COUNT</h2>
+          <img src="/photos/founder.jpg" alt="Joe, COUNT founder, training" loading="lazy" style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: 12, border: `1px solid ${LINE}`, marginBottom: 18, display: 'block' }} />
           <div style={{ color: MUTED, fontSize: 16, lineHeight: 1.65, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <p>I&rsquo;ve trained consistently for over fifteen years. Somewhere in year twelve I started wondering why the only thing my workouts earned me was the workout.</p>
             <p>The real reward is the obvious one: a healthier life, the body you&rsquo;re working toward. But along the way, why not cash in sweat equity for the supplements, the shoes and the food you were going to buy anyway?</p>
