@@ -313,12 +313,13 @@ export default function LandingPage() {
         {/* About */}
         <div id="about" style={{ borderTop: `1px solid ${LINE}`, padding: '32px 0 8px' }}>
           <h2 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 900, marginBottom: 14 }}>About COUNT</h2>
-          <img src="/photos/founder.jpg" alt="Joe, COUNT founder, training" loading="lazy" style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: 12, border: `1px solid ${LINE}`, marginBottom: 18, display: 'block' }} />
-          <div style={{ color: MUTED, fontSize: 16, lineHeight: 1.65, display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <p>I&rsquo;ve trained consistently for over fifteen years. Somewhere in year twelve I started wondering why the only thing my workouts earned me was the workout.</p>
-            <p>The real reward is the obvious one: a healthier life, the body you&rsquo;re working toward. But along the way, why not cash in sweat equity for the supplements, the shoes and the food you were going to buy anyway?</p>
-            <p>COUNT was officially established in early 2026. The dedication behind it goes back almost two decades.</p>
-            <p style={{ color: INK, fontWeight: 700 }}>Wherever you are on your fitness journey, join today and make it count.</p>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+            <img src="/photos/founder-thumb.jpg" alt="Joe, COUNT founder" width={96} height={96} loading="lazy" style={{ width: 96, height: 96, borderRadius: 10, objectFit: 'cover', flex: 'none', border: `1px solid ${LINE}` }} />
+            <div style={{ color: MUTED, fontSize: 16, lineHeight: 1.65, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p>Your training already costs you. Protein, shoes, supplements, recovery.</p>
+              <p>COUNT pays some of it back. Every verified workout earns coins you redeem with brands athletes actually use. I built it because I train every day and wanted my workouts to pay for themselves.</p>
+              <p style={{ color: INK, fontWeight: 700 }}>Joe, founder</p>
+            </div>
           </div>
         </div>
 
